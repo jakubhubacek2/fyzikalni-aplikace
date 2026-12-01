@@ -4,12 +4,13 @@ Interaktivní výukové aplikace pro fyziku a elektrotechniku. Web je publiková
 
 Veřejný rozcestník: **<https://jakubhubacek2.github.io/fyzikalni-aplikace/>**
 
-## Fyzika (6 aplikací)
+## Fyzika (7 aplikací)
 
 - [Převody jednotek A–E](https://jakubhubacek2.github.io/fyzikalni-aplikace/prevody-jednotek-trenazer.html) – pět rovnocenných sad, generátor písemek, opravovací režim a místní export výsledků.
 - [Fyzika START](https://jakubhubacek2.github.io/fyzikalni-aplikace/fyzika-start-jednotky.html) – úvod do fyziky, veličiny, jednotky SI a převody.
 - [Plyn pod lupou](https://jakubhubacek2.github.io/fyzikalni-aplikace/idealni-plyn.html) – stavová rovnice, děje v ideálním plynu a tepelné motory (2 × 45 minut).
 - [Uvnitř atomu](https://jakubhubacek2.github.io/fyzikalni-aplikace/atomova-fyzika.html) – modely atomu, kvantová čísla, světlo, spektra a laser (2. ročník, 2 × 45 minut).
+- [V jádru hmoty](https://jakubhubacek2.github.io/fyzikalni-aplikace/jaderna-fyzika.html) – mapa jaderné fyziky s modely, výpočtem pro helium-4, příklady z praxe a závěrečným kvízem (2. ročník, 2 × 45 minut). Metodika a zdroje jsou v aplikaci.
 - [Za hranicí klasiky](https://jakubhubacek2.github.io/fyzikalni-aplikace/relativisticka-dynamika.html) – relativistická dynamika, hmotnost a energie (2. ročník, 45 minut).
 - [Vrh šikmý – badatelna](https://jakubhubacek2.github.io/fyzikalni-aplikace/vrh-sikmy-badatelna.html) – simulace a měření dosahu.
 

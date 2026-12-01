@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142f41">
+  <meta name="description" content="Mapa jaderné fyziky pro 2. ročník SŠ. Model jádra, izotopy, jaderné síly, výpočet vazebné energie a kvarky.">
+  <title>V jádru hmoty · Mapa jaderné fyziky</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182f3e;
+      --muted: #456073;
+      --navy: #142f41;
+      --deep: #0c2535;
+      --blue: #47657d;
+      --line: #c7d5dc;
+      --mist: #edf3f6;
+      --paper: #f7f9fa;
+      --white: #fff;
+      --lime: #dbf82a;
+      --lime-pale: #f2f8ca;
+      --neutron: #aed3ed;
+      --good: #24563d;
+      --bad: #8a3522;
+      --mono: "Lilex", "Cascadia Mono", Consolas, ui-monospace, monospace;
+      font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.55; }
+    button, input, textarea, select { font: inherit; }
+    button, a, input, textarea, select, summary, h1, h2 { scroll-margin-top: 92px; }
+    main > [data-view] { scroll-margin-top: 66px; }
+    :focus-visible { outline: 3px solid #1876a2; outline-offset: 4px; }
+    .dark :focus-visible { outline-color: var(--lime); }
+    h1[tabindex="-1"]:focus { outline: none; }
+    [hidden] { display: none !important; }
+    a { color: #235677; text-underline-offset: .22em; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .56; }
+    p, h1, h2, h3, h4, figure { margin: 0; }
+    h1, h2, h3, h4 { line-height: 1.13; text-wrap: balance; }
+    h2 { font-size: clamp(1.65rem, 4vw, 2.5rem); letter-spacing: -.035em; }
+    h3 { font-size: clamp(1.3rem, 3vw, 1.62rem); letter-spacing: -.02em; }
+    ol, ul { padding-inline-start: 1.35rem; }
+    li + li { margin-top: .4rem; }
+    code, .mono { font-family: var(--mono); }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .skip { position: absolute; z-index: 6; inset: 8px auto auto 8px; transform: translateY(-160%); }
+    .skip:focus { transform: none; }
+    .topbar { position: sticky; top: 0; z-index: 5; background: var(--white); border-block-end: 1px solid var(--line); }
+    .topbar .wrap { min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 750; }
+    .school-mark { display: grid; place-items: center; width: 40px; height: 40px; background: var(--blue); color: var(--lime); font: 800 1.35rem var(--mono); }
+    .topnav { display: flex; gap: 5px; }
+    .topnav a { min-height: 44px; display: grid; place-items: center; padding: 0 .72rem; text-decoration: none; color: var(--ink); font-weight: 650; }
+    .topnav a:hover, .topnav [aria-current="page"] { background: var(--mist); }
+    .hero, .station-header { background: var(--navy); color: var(--white); }
+    .hero .wrap { display: grid; grid-template-columns: 1.22fr 1fr; gap: 28px; align-items: center; padding-block: 42px; }
+    .eyebrow { font: 700 .875rem/1.45 var(--mono); text-transform: uppercase; letter-spacing: .075em; color: var(--muted); }
+    .dark .eyebrow { color: var(--lime); }
+    .hero h1 { margin: 12px 0 16px; font-size: clamp(3.15rem, 7.4vw, 6.2rem); letter-spacing: -.075em; line-height: .94; }
+    .hero .lead { max-width: 34em; color: #e2edf4; }
+    .hero-actions, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .hero-actions { margin-top: 24px; gap: 16px; }
+    .hero-meta { color: #c4d8e4; font-size: .95rem; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .55rem .9rem; background: var(--white); color: var(--ink); border: 1px solid var(--line); border-radius: 3px; font-weight: 700; text-decoration: none; text-align: center; }
+    .button:hover, .button[aria-pressed="true"] { background: #e4edf2; border-color: var(--blue); }
+    .button.primary { background: var(--navy); border-color: var(--navy); color: var(--white); }
+    .button.primary:hover { background: var(--blue); }
+    .button.lime { background: var(--lime); color: var(--deep); border-color: var(--lime); }
+    .button.lime:hover { background: #f0fc9f; }
+    .hero-art, .scope {
+      position: relative; isolation: isolate; overflow: hidden;
+      background:
+        radial-gradient(ellipse at center, #244e64 0%, transparent 65%),
+        linear-gradient(#6b94ac27 1px, transparent 1px),
+        linear-gradient(90deg, #6b94ac27 1px, transparent 1px), var(--deep);
+      background-size: auto, 25px 25px, 25px 25px, auto;
+      border: 1px solid #577789;
+      color: var(--white);
+    }
+    .hero-art { min-height: 335px; }
+    .art-caption { position: absolute; font: 700 .875rem/1.4 var(--mono); color: #d5e5ee; left: 14px; top: 12px; }
+    .diagram-key { position: absolute; inset: auto 12px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: #d5e5ee; font: .875rem/1.4 var(--mono); }
+    .rings { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: min(73%, 274px); aspect-ratio: 1; border: 1px solid #789bb281; border-radius: 50%; }
+    .rings::before, .rings::after { content: ""; position: absolute; inset: 13%; border: 1px solid #8eb3c68c; border-radius: 50%; }
+    .rings::after { inset: 25%; border-style: dashed; }
+    .art-nucleus { position: absolute; width: 140px; height: 124px; top: 50%; left: 50%; translate: -50% -50%; }
+    .ball {
+      display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+      font: 800 1rem var(--mono); color: #102736; border: 1px solid #ffffff9c;
+      background: radial-gradient(circle at 35% 23%, #e9f8ff, #afd2eb 52%, #7dacc9 100%);
+    }
+    .ball.proton { background: radial-gradient(circle at 35% 23%, #f4ffa3, #dbf82a 55%, #abc610 100%); }
+    .art-nucleus .ball { position: absolute; width: 73px; height: 73px; font-size: 1.1rem; box-shadow: 4px 8px 18px #06131c70; }
+    .art-nucleus span:nth-child(1) { left: 15px; top: 0; }
+    .art-nucleus span:nth-child(2) { left: 68px; top: 6px; }
+    .art-nucleus span:nth-child(3) { left: 4px; top: 49px; }
+    .art-nucleus span:nth-child(4) { left: 57px; top: 55px; }
+    .map-content { padding-block: 32px 44px; }
+    .map-head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 16px; }
+    .map-head p { margin-top: 5px; color: var(--muted); }
+    .progress-box { min-width: min(100%, 215px); font: 700 .875rem/1.45 var(--mono); }
+    progress { display: block; width: 100%; height: 10px; margin-top: 5px; accent-color: #506900; }
+    .route-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .route { padding: 18px; background: var(--mist); border-top: 3px solid var(--blue); }
+    .route:nth-child(2) { border-color: #8baa12; }
+    .route h3 { margin: 5px 0 14px; }
+    .route ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .route li + li { margin: 0; }
+    .stop-link { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 9px 12px; align-items: center; min-height: 73px; padding: 10px; border: 1px solid var(--line); background: var(--white); text-decoration: none; color: var(--ink); }
+    .stop-link:hover { border-color: var(--blue); background: #f9fcff; }
+    .stop-link b { display: block; font-size: 1.03rem; }
+    .stop-link small { display: block; color: var(--muted); font-size: .9rem; line-height: 1.35; }
+    .stop-num { display: grid; place-items: center; width: 38px; height: 38px; font: 800 .925rem var(--mono); color: var(--navy); background: var(--mist); }
+    .stop-link.is-done .stop-num { background: var(--lime-pale); color: var(--good); }
+    .station-header .wrap { padding-block: 24px 29px; }
+    .station-header h1 { font-size: clamp(2.05rem, 5vw, 3.65rem); letter-spacing: -.045em; margin-block: 7px 9px; }
+    .station-header p:last-child { color: #e2edf4; max-width: 70ch; }
+    .station-body { padding-block: 22px 42px; display: grid; gap: 18px; }
+    .panel, .lab { background: var(--white); border: 1px solid var(--line); padding: clamp(14px, 3.4vw, 24px); min-width: 0; }
+    .panel > * + *, .lab > * + *, details > * + * { margin-top: 12px; }
+    .panel ul, .panel ol { margin-bottom: 0; }
+    .lab { border-block-start: 3px solid var(--blue); }
+    .lab-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+    .lab-copy > * + * { margin-top: 10px; }
+    .concepts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 0; }
+    .concepts div { padding: 11px; background: var(--mist); }
+    .concepts dt { font-weight: 750; }
+    .concepts dd { margin: 2px 0 0; color: var(--muted); }
+    .equation {
+      padding: .65rem .8rem; background: var(--mist); color: var(--navy); font: 750 clamp(.98rem, 2.6vw, 1.3rem)/1.55 var(--mono);
+      overflow-wrap: anywhere;
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: .9rem; }
+    .scope { min-height: 210px; display: grid; place-items: center; padding: 18px; }
+    .scale-cloud { position: absolute; width: 154px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #b7daed 0%, #a4d5ec74 23%, #8fb9f137 45%, transparent 69%); }
+    .scale-cloud::after { content: ""; position: absolute; inset: 47%; background: var(--lime); border-radius: 50%; }
+    .zoom-quarks { display: flex; align-items: center; gap: 8px; border: 1px dashed #b1cbd8; padding: 15px; border-radius: 50%; background: #0c2535a6; }
+    .q-up, .q-down { display: inline-grid; place-items: center; border-radius: 50%; width: 44px; height: 44px; background: var(--lime); color: var(--deep); font: 800 1.2rem var(--mono); }
+    .q-down { background: var(--neutron); }
+    .fact { border-left: 4px solid var(--blue); background: var(--mist); padding: 13px 14px; }
+    .fact > * + * { margin-top: 7px; }
+    .story { border-inline-start: 4px solid #849d0d; background: var(--lime-pale); }
+    .story .eyebrow { color: #40531a; }
+    .story h3 { margin-top: 5px; }
+    details { padding: 0 14px; border: 1px solid var(--line); background: var(--paper); }
+    details[open] { padding-bottom: 14px; }
+    summary { padding-block: 11px; min-height: 44px; cursor: pointer; font-weight: 750; color: var(--ink); }
+    .nuclide { display: inline-grid; grid-template: 1fr 1fr / auto auto; align-items: center; gap: 0 5px; font: 750 1.05rem/1 var(--mono); }
+    .nuclide sup, .nuclide sub { position: static; font-size: .7em; align-self: center; justify-self: end; }
+    .nuclide sub { grid-area: 2 / 1; }
+    .nuclide b { grid-area: 1 / 2 / span 2; font: inherit; }
+    .nuclide.big { font-size: 2.55rem; }
+    .builder .scope { min-height: 239px; }
+    .builder-readout { position: absolute; top: 14px; left: 14px; }
+    .nucleon-pile { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2px; width: min(100%, 196px); padding-top: 21px; }
+    .nucleon-pile .ball { width: 34px; height: 34px; font-size: .84rem; }
+    .counter { display: grid; grid-template-columns: minmax(0, 1fr) 44px 29px 44px; align-items: center; gap: 5px; }
+    .counter output { text-align: center; font: 800 1.2rem var(--mono); }
+    .counter button { padding-inline: 0; font-size: 1.25rem; }
+    .force-scope { min-height: 165px; }
+    .force-track { width: 100%; height: 70px; position: relative; }
+    .force-track::before { content: ""; position: absolute; top: 50%; inset-inline: 9px; border-top: 1px dashed #adc5d4; }
+    .force-track .ball { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+    .force-track .ball:first-child { left: calc(50% - var(--gap, 14%)); }
+    .force-track .ball:last-child { left: calc(50% + var(--gap, 14%)); }
+    .range-line { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+    input[type="range"] { display: block; width: 100%; min-height: 44px; accent-color: #436b83; margin: 0; }
+    .force-results { display: grid; gap: 7px; margin-bottom: 0; }
+    .force-results div { padding: 8px 10px; background: var(--mist); }
+    .force-results dt { font-weight: 700; }
+    .force-results dd { margin: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { background: var(--mist); }
+    .mass-table td, .data-table td { font-family: var(--mono); }
+    .calculation { display: grid; gap: 9px; }
+    .calc-step { padding: 11px; background: var(--mist); border: 1px solid var(--line); }
+    .calc-step label { display: block; font-weight: 750; margin-bottom: 5px; }
+    .input-unit { display: flex; align-items: center; gap: 8px; }
+    input[type="text"] { color: var(--ink); background: var(--white); border: 1px solid #7490a1; border-radius: 3px; padding: 9px 10px; min-height: 46px; }
+    .input-unit input { width: min(100%, 158px); min-width: 0; font-family: var(--mono); }
+    .calc-step .help { margin-top: 6px; min-height: 1.5em; font-size: .93rem; }
+    .calc-step + .calc-step { margin-top: 0; }
+    .chart { display: block; width: 100%; height: clamp(212px, 36vw, 298px); background: var(--paper); border: 1px solid var(--line); }
+    .plot-options { display: flex; flex-wrap: wrap; gap: 6px; }
+    .plot-options .button { min-width: 62px; font-family: var(--mono); }
+    .chart-readout { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 14px; background: var(--mist); padding: 9px 12px; }
+    .chart-readout strong { font: 800 1.15rem/1.5 var(--mono); }
+    .quark-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .quark-slots { display: grid; gap: 14px; justify-items: center; }
+    .quark-slot { display: grid; place-items: center; border: 1px dashed #9bb9cc; border-radius: 50%; min-width: 46px; height: 46px; color: #c2d6e3; }
+    .quark-slot:has(span) { border: 0; }
+    .quark-display { color: var(--white); font: 750 .95rem/1.5 var(--mono); text-align: center; }
+    .check-form { display: grid; gap: 12px; }
+    fieldset { min-width: 0; border: 1px solid var(--line); margin: 0; padding: 8px 10px 10px; }
+    legend { max-width: 100%; padding-inline: 5px; color: var(--ink); font-weight: 750; }
+    .choice { display: flex; gap: 9px; align-items: center; min-height: 44px; padding: 5px 8px; cursor: pointer; }
+    .choice:hover, .choice:has(:checked) { background: var(--mist); }
+    .choice input { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; accent-color: #375f76; }
+    .check-result { min-height: 1.5em; }
+    .is-right, .is-wrong { font-weight: 700; }
+    .is-right { color: var(--good); }
+    .is-wrong { color: var(--bad); }
+    .station-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    .site-footer { border-top: 1px solid var(--line); color: var(--muted); }
+    .site-footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; justify-content: space-between; min-height: 64px; padding-block: 10px; }
+    @media (max-width: 720px) {
+      .wrap { width: calc(100% - 28px); }
+      .hero .wrap { grid-template-columns: 1fr; gap: 18px; padding-block: 23px; }
+      .hero h1 { margin-block: 6px 10px; }
+      .hero-actions { margin-top: 15px; gap: 7px 12px; }
+      .hero-art { min-height: 180px; }
+      .hero-art .rings { width: 155px; }
+      .hero-art .art-nucleus { transform: scale(.68); }
+      .diagram-key { right: 8px; left: 8px; bottom: 8px; }
+      .art-caption { top: 8px; left: 8px; }
+      .route-grid, .lab-layout { grid-template-columns: 1fr; }
+      .route { padding: 12px; }
+      .map-content { padding-block-start: 22px; }
+    }
+    @media (max-width: 390px) {
+      .topbar .wrap { gap: 4px; }
+      .topnav { gap: 1px; }
+      .topnav a { padding-inline: .45rem; }
+      .brand { gap: 6px; }
+      .school-mark { width: 33px; height: 35px; font-size: 1.12rem; }
+      .concepts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip button" href="#obsah">Přejít k obsahu</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#mapa"><span class="school-mark" aria-hidden="true">e1</span> V jádru hmoty</a>
+      <nav class="topnav" aria-label="Hlavní navigace">
+        <a href="#mapa" aria-current="page">Mapa</a>
+        <a href="#kviz">Kvíz</a>
+      </nav>
+    </div>
+  </header>
+  <main id="obsah" tabindex="-1">
+    <noscript><p class="wrap fact">Pro ovládání mapy, modelů a kvízu zapni v prohlížeči JavaScript.</p></noscript>
+    <section id="mapa" data-view aria-labelledby="map-title">
+      <div class="hero dark">
+        <div class="wrap">
+          <div>
+            <p class="eyebrow">Mapa jaderné fyziky</p>
+            <h1 id="map-title" tabindex="-1">V jádru hmoty</h1>
+            <p class="lead">Co drží protony pohromadě, když se odpuzují? Postav si jádro, porovnej jeho hmotnost s volnými nukleony a podívej se dovnitř protonu.</p>
+            <div class="hero-actions">
+              <a href="#jadro" class="button lime">Začít u jádra</a>
+              <span class="hero-meta">2. ročník SŠ · 2 × 45 minut</span>
+            </div>
+          </div>
+          <figure class="hero-art" aria-label="Schéma jádra helia-4 se dvěma protony a dvěma neutrony">
+            <figcaption class="art-caption">HELIUM-4 · ⁴He</figcaption>
+            <div class="rings" aria-hidden="true"></div>
+            <div class="art-nucleus" aria-hidden="true">
+              <span class="ball proton">p⁺</span><span class="ball">n</span>
+              <span class="ball">n</span><span class="ball proton">p⁺</span>
+            </div>
+            <div class="diagram-key"><span>p⁺ proton · n neutron</span><span>Schéma</span></div>
+          </figure>
+        </div>
+      </div>
+      <div class="wrap map-content">
+        <div class="map-head">
+          <div><h2>Trasa výuky</h2><p>Projdi stanoviště, vyzkoušej modely a objev souvislosti s praxí.</p></div>
+          <div class="progress-box">
+            <label for="progress" id="progress-label">Ověřeno 0 z 5 stanovišť</label>
+            <progress id="progress" value="0" max="5"></progress>
+          </div>
+        </div>
+        <div class="route-grid">
+          <section class="route" aria-labelledby="lesson-one">
+            <p class="eyebrow">1. hodina</p>
+            <h3 id="lesson-one">Stavba jádra</h3>
+            <ol>
+              <li><a class="stop-link" href="#jadro" data-stop="jadro"><span class="stop-num" aria-hidden="true">01</span><span><b>Co je uvnitř atomu</b><small>Měřítko a Rutherfordův pokus · 10 min</small></span></a></li>
+              <li><a class="stop-link" href="#izotopy" data-stop="izotopy"><span class="stop-num" aria-hidden="true">02</span><span><b>Postav si izotop</b><small>Protony, neutrony a zápis nuklidu · 15 min</small></span></a></li>
+              <li><a class="stop-link" href="#sily" data-stop="sily"><span class="stop-num" aria-hidden="true">03</span><span><b>Co drží jádro pohromadě</b><small>Jaderná síla a elektrické odpuzování · 10 min</small></span></a></li>
+            </ol>
+          </section>
+          <section class="route" aria-labelledby="lesson-two">
+            <p class="eyebrow">2. hodina</p>
+            <h3 id="lesson-two">Vazba a částice</h3>
+            <ol>
+              <li><a class="stop-link" href="#vazba" data-stop="vazba"><span class="stop-num" aria-hidden="true">04</span><span><b>Zvaž jádro helia</b><small>Hmotnostní úbytek, výpočet a graf · 25 min</small></span></a></li>
+              <li><a class="stop-link" href="#castice" data-stop="castice"><span class="stop-num" aria-hidden="true">05</span><span><b>Poskládej proton</b><small>Kvarky, leptony a stopy částic · 12 min</small></span></a></li>
+              <li><a class="stop-link" href="#kviz"><span class="stop-num" aria-hidden="true">✓</span><span><b>Závěrečný kvíz</b><small>Čtyři otázky k ověření učiva · 8 min</small></span></a></li>
+            </ol>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="jadro" data-view aria-labelledby="jadro-title" hidden>
+      <header class="station-header dark">
+        <div class="wrap">
+          <p class="eyebrow">1. hodina · 10 minut</p>
+          <h1 id="jadro-title" tabindex="-1">Co je uvnitř atomu</h1>
+          <p>V aplikaci Uvnitř atomu jsme sledovali elektrony v obalu. Teď se podíváme do oblasti, která zabírá jen nepatrnou část atomu a soustřeďuje téměř všechnu jeho hmotnost.</p>
+        </div>
+      </header>
+      <div class="wrap station-body">
+        <article class="lab">
+          <h2>Změň měřítko</h2>
+          <div class="lab-layout">
+            <div class="scope" aria-hidden="true">
+              <span class="art-caption" id="zoom-caption">ATOM · ŘÁDOVĚ 10⁻¹⁰ m</span>
+              <div class="rings"></div>
+              <div class="scale-cloud" data-zoom-view="atom"></div>
+              <div class="art-nucleus" data-zoom-view="jadro" hidden>
+                <span class="ball proton">p⁺</span><span class="ball">n</span>
+                <span class="ball">n</span><span class="ball proton">p⁺</span>
+              </div>
+              <div class="zoom-quarks" data-zoom-view="proton" hidden><span class="q-up">u</span><span class="q-down">d</span><span class="q-up">u</span></div>
+            </div>
+            <div class="lab-copy">
+              <div class="toolbar" role="group" aria-label="Pohled do atomu">
+                <button type="button" class="button" data-zoom="atom" aria-pressed="true">Atom</button>
+                <button type="button" class="button" data-zoom="jadro" aria-pressed="false">Jádro</button>
+                <button type="button" class="button" data-zoom="proton" aria-pressed="false">Proton</button>
+              </div>
+              <p id="zoom-text" aria-live="polite">Atom má rozměr řádově 10⁻¹⁰ m. Elektronový obal sahá mnohem dál než jádro uprostřed.</p>
+              <p class="small muted">Každý pohled má vlastní měřítko. Kružnice v obrázku slouží k orientaci.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel">
+          <h2>Jak se poznalo, že jádro existuje?</h2>
+          <p>Geiger a Marsden v Rutherfordově týmu posílali částice alfa na tenkou zlatou fólii. Většina částic prošla s malou nebo žádnou odchylkou. Malá část se odklonila o velký úhel, někdy až zpět. Rutherford výsledek vysvětlil malým, kladně nabitým jádrem. Kladné částice alfa, které letí těsně kolem jádra, se silně odchýlí.</p>
+          <dl class="concepts">
+            <div><dt>Proton p⁺</dt><dd>Nese kladný náboj +e.</dd></div>
+            <div><dt>Neutron n</dt><dd>Má nulový elektrický náboj.</dd></div>
+            <div><dt>Nukleon</dt><dd>Společné označení pro proton a neutron.</dd></div>
+          </dl>
+          <p>Typické rozměry jader jsou jednotky femtometrů (1 fm = 10⁻¹⁵ m). Větší jádro obvykle obsahuje více nukleonů.</p>
+          <details>
+            <summary>Rozšíření · pokus a poloměr jádra</summary>
+            <p>Přibližný poloměr jádra je <strong>R ≈ r₀ · ∛A</strong>, kde A je počet nukleonů a r₀ ≈ 1,2 fm. Pro hrubý odhad lze použít i 1,3 fm z prezentace.</p>
+            <p>V apletu porovnej průlety v Thomsonově a Rutherfordově modelu. Který model připouští výrazné odklony?</p>
+            <p><a href="https://phet.colorado.edu/cs/simulations/rutherford-scattering" target="_blank" rel="noopener">PhET · Rutherfordův rozptyl (česky)</a></p>
+          </details>
+        </article>
+        <aside class="panel story" aria-labelledby="story-jadro">
+          <p class="eyebrow">Historie objevu</p>
+          <h3 id="story-jadro">Jak parafín pomohl objevit neutron</h3>
+          <p>Záření z berylia dokázalo z parafínu vyrazit protony. V roce 1932 James Chadwick zkoumal, jakou energii protony při srážkách získaly. Výsledky vysvětlil částicí bez elektrického náboje, která má přibližně stejnou hmotnost jako proton. Tak se podařilo neutron odhalit podle účinku na jiné částice.</p>
+          <p class="small"><a href="https://www.nobelprize.org/uploads/2018/06/chadwick-lecture.pdf" target="_blank" rel="noopener">Chadwickova Nobelova přednáška (anglicky, PDF)</a></p>
+        </aside>
+        <div class="panel" data-quiz="jadro"></div>
+        <nav class="station-nav" aria-label="Pohyb mezi stanovišti"><a class="button" href="#mapa">Mapa</a><a class="button primary" href="#izotopy">Další · Izotopy</a></nav>
+      </div>
+    </section>
+
+    <section id="izotopy" data-view aria-labelledby="izotopy-title" hidden>
+      <header class="station-header dark">
+        <div class="wrap">
+          <p class="eyebrow">1. hodina · 15 minut</p>
+          <h1 id="izotopy-title" tabindex="-1">Postav si izotop</h1>
+          <p>Změň počet neutronů v uhlíku a zjisti, kdy ještě zůstane uhlíkem.</p>
+        </div>
+      </header>
+      <div class="wrap station-body">
+        <article class="panel">
+          <h2>Tři čísla popisují složení</h2>
+          <p>Značku prvku <strong>X</strong> doplníme čísly jako v zápisu
+            <span class="nuclide" role="img" aria-label="Uhlík 12, Z rovno 6"><sup>12</sup><sub>6</sub><b>C</b></span>.
+            Vlevo nahoře je <strong>A</strong>, vlevo dole <strong>Z</strong>.</p>
+          <dl class="concepts">
+            <div><dt>Z · protonové</dt><dd>Počet protonů. Určuje prvek. V neutrálním atomu udává i počet elektronů.</dd></div>
+            <div><dt>N · neutronové</dt><dd>Počet neutronů. Získáme ho jako A − Z.</dd></div>
+            <div><dt>A · nukleonové</dt><dd>Celkový počet nukleonů, A = Z + N.</dd></div>
+          </dl>
+          <p><strong>Nuklid</strong> je druh atomů s přesně daným Z a A. <strong>Izotopy</strong> jsou různé nuklidy téhož prvku. Mají stejné Z a různé N, a tedy různé A.</p>
+        </article>
+        <article class="lab builder">
+          <h2>Dílna na jádra</h2>
+          <p>Začni uhlíkem-12. Přidej jeden neutron a sleduj značku i čísla. Pak k vzniklému jádru přidej jeden proton. Která změna vytvořila izotop uhlíku?</p>
+          <div class="lab-layout">
+            <div class="scope" aria-hidden="true">
+              <div id="builder-symbol" class="builder-readout nuclide big"><sup>12</sup><sub>6</sub><b>C</b></div>
+              <div id="nucleon-pile" class="nucleon-pile"></div>
+              <div class="diagram-key"><span>p⁺ proton · n neutron</span><span>Schéma</span></div>
+            </div>
+            <div class="lab-copy">
+              <div class="counter" role="group" aria-label="Počet protonů">
+                <strong>Protony</strong>
+                <button type="button" class="button" data-nucleons="z:-1" aria-label="Ubrat proton">−</button>
+                <output id="builder-z" aria-label="Protony" aria-live="off">6</output>
+                <button type="button" class="button" data-nucleons="z:1" aria-label="Přidat proton">+</button>
+              </div>
+              <div class="counter" role="group" aria-label="Počet neutronů">
+                <strong>Neutrony</strong>
+                <button type="button" class="button" data-nucleons="n:-1" aria-label="Ubrat neutron">−</button>
+                <output id="builder-n" aria-label="Neutrony" aria-live="off">6</output>
+                <button type="button" class="button" data-nucleons="n:1" aria-label="Přidat neutron">+</button>
+              </div>
+              <div class="toolbar" role="group" aria-label="Předvolby jádra">
+                <button type="button" class="button" data-nucleus="6:6" aria-label="Nastavit uhlík-12">¹²C</button>
+                <button type="button" class="button" data-nucleus="1:1" aria-label="Nastavit vodík-2">²H</button>
+                <button type="button" class="button" data-nucleus="2:2" aria-label="Nastavit helium-4">⁴He</button>
+              </div>
+              <div class="fact" id="builder-text" aria-live="polite"></div>
+            </div>
+          </div>
+          <p class="small muted">Model pracuje s 1 až 8 protony a až 10 neutrony. Čísla v zápisu lze sestavit i pro kombinace, pro které model nemá údaje o existenci nebo stabilitě.</p>
+        </article>
+        <aside class="panel">
+          <h3>Úkol v PhET · tři podoby vodíku</h3>
+          <p>V českém apletu <strong>Vytvoření jádra</strong> zvol obrazovku <strong>Rozpad</strong>. Sestav postupně jádra s jedním protonem a 0, 1 a 2 neutrony. Sleduj, co se změní v symbolu a v údaji o stabilitě. Stejné tři kombinace lze porovnat i v dílně nahoře.</p>
+          <a class="button" href="https://phet.colorado.edu/sims/html/build-a-nucleus/1.1.0/build-a-nucleus_cs.html" target="_blank" rel="noopener">Otevřít PhET v nové kartě</a>
+        </aside>
+        <aside class="panel story" aria-labelledby="story-izotopy">
+          <p class="eyebrow">Archeologie</p>
+          <h3 id="story-izotopy">Jak vědci určili stáří Ötziho</h3>
+          <p>Když v Alpách našli tělo zamrzlé v ledu, uhlík-14 pomohl zjistit, že Ötzi žil před více než pěti tisíci lety. Po smrti organismus přestane přijímat nový uhlík. Radioaktivního ¹⁴C pak postupně ubývá, zatímco stabilní ¹²C zůstává. Z jejich poměru ve vzorku lze odhadnout dobu od úmrtí.</p>
+          <p class="small"><a href="https://www.cambridge.org/core/services/aop-cambridge-core/content/view/081B44E3B950A3E502EEDEFFBBE8A9A3/S0033822226101945a.pdf/radiocarbon_ages_of_the_icemanreopening_a_jar_with_the_frozen_tissue_stored_at_the_eth_laboratory.pdf" target="_blank" rel="noopener">Radiocarbon · datování Ötziho (anglicky, PDF)</a></p>
+        </aside>
+        <div class="panel" data-quiz="izotopy"></div>
+        <nav class="station-nav" aria-label="Pohyb mezi stanovišti"><a class="button" href="#jadro">Předchozí · Jádro</a><a class="button primary" href="#sily">Další · Jaderné síly</a></nav>
+      </div>
+    </section>
+
+    <section id="sily" data-view aria-labelledby="sily-title" hidden>
+      <header class="station-header dark">
+        <div class="wrap">
+          <p class="eyebrow">1. hodina · 10 minut</p>
+          <h1 id="sily-title" tabindex="-1">Co drží jádro pohromadě</h1>
+          <p>Dva protony mají stejný náboj. Proč přesto mohou zůstat součástí jednoho jádra?</p>
+        </div>
+      </header>
+      <div class="wrap station-body">
+        <article class="panel">
+          <h2>Dvě síly, různé dosahy</h2>
+          <ul>
+            <li><strong>Elektrická síla</strong> odpuzuje dva protony. S rostoucí vzdáleností slábne a má mnohem delší dosah než jaderná síla.</li>
+            <li><strong>Jaderná síla</strong> mezi blízkými nukleony je silná a v běžných vzdálenostech uvnitř jádra přitažlivá. Působí mezi protony i neutrony. Má krátký dosah, řádu jednotek fm, takže nukleon výrazně ovlivňuje hlavně své okolí. Při velmi těsném přiblížení se projevuje i odpudivá složka.</li>
+          </ul>
+          <p>Jaderná síla je projev silné interakce mezi nukleony. Neutron se podílí na jaderné vazbě a nepřidává elektrické odpuzování mezi protony.</p>
+        </article>
+        <article class="lab">
+          <h2>Přibliž dva nukleony</h2>
+          <p>Porovnej p–p a p–n okolo 1 fm a pak na 5 fm. U které dvojice zůstává ve školním modelu elektrické odpuzování?</p>
+          <div class="lab-layout">
+            <div class="scope force-scope" aria-hidden="true">
+              <div id="force-track" class="force-track"><span class="ball proton">p⁺</span><span class="ball proton">p⁺</span></div>
+              <div class="diagram-key"><span>Vzdálenost mezi středy</span></div>
+            </div>
+            <div class="lab-copy">
+              <div class="toolbar" role="group" aria-label="Dvojice nukleonů">
+                <button type="button" class="button" data-pair="pp" aria-pressed="true">p–p</button>
+                <button type="button" class="button" data-pair="pn" aria-pressed="false">p–n</button>
+                <button type="button" class="button" data-pair="nn" aria-pressed="false">n–n</button>
+              </div>
+              <div>
+                <div class="range-line"><label for="distance">Vzdálenost</label><output id="distance-value" for="distance" aria-live="off">1,2 fm</output></div>
+                <input id="distance" type="range" min="0.5" max="5" step="0.1" value="1.2" aria-valuetext="1,2 fm">
+              </div>
+              <dl class="force-results" aria-live="polite">
+                <div><dt>Jaderná síla</dt><dd id="nuclear-effect"></dd></div>
+                <div><dt>Elektrické odpuzování</dt><dd id="electric-effect"></dd></div>
+              </dl>
+            </div>
+          </div>
+          <p class="small muted">Slovní pásma ukazují přibližný dosah a směr působení. Skutečná interakce závisí i na kvantovém stavu nukleonů a s rostoucí vzdáleností slábne plynule.</p>
+        </article>
+        <aside class="panel story" aria-labelledby="story-sily">
+          <p class="eyebrow">Slunce</p>
+          <h3 id="story-sily">Jak se k sobě dostanou dva protony ve Slunci</h3>
+          <p>V nitru Slunce je asi 15 milionů °C a protony se tam pohybují velmi rychle. Když se přiblíží, jejich kladné náboje je odpuzují. Díky <strong>kvantovému tunelování</strong> mají malou šanci překonat toto odpuzování a dostat se až do dosahu jaderné přitažlivosti. Tím může začít řetězec reakcí, který Slunci dodává energii.</p>
+          <p class="small"><a href="https://science.nasa.gov/sun/facts/" target="_blank" rel="noopener">NASA · nitro Slunce</a> · <a href="https://www.energy.gov/science/henp/articles/proton-proton-fusion-powering-sun" target="_blank" rel="noopener">U.S. DOE · fúze protonů</a></p>
+        </aside>
+        <div class="panel" data-quiz="sily"></div>
+        <nav class="station-nav" aria-label="Pohyb mezi stanovišti"><a class="button" href="#izotopy">Předchozí · Izotopy</a><a class="button primary" href="#vazba">Další · Vazebná energie</a></nav>
+      </div>
+    </section>
+
+    <section id="vazba" data-view aria-labelledby="vazba-title" hidden>
+      <header class="station-header dark">
+        <div class="wrap">
+          <p class="eyebrow">2. hodina · 25 minut</p>
+          <h1 id="vazba-title" tabindex="-1">Zvaž jádro helia</h1>
+          <p>Využij vztah E = mc² z relativistické dynamiky. Z malého rozdílu hmotností získáš energii potřebnou k úplnému rozložení jádra.</p>
+        </div>
+      </header>
+      <div class="wrap station-body">
+        <article class="panel">
+          <h2>Hmotnostní úbytek a vazba</h2>
+          <p>Klidová hmotnost vázaného jádra je menší než součet klidových hmotností jeho volných nukleonů. Když volné nukleony vytvoří jádro a energie odejde do okolí, vznikne soustava s nižší klidovou energií. Rozdíl hmotností nazýváme <strong>hmotnostní úbytek</strong> (Δm, v prezentaci B).</p>
+          <p class="equation">Δm = Z · m<sub>p</sub> + N · m<sub>n</sub> − m<sub>j</sub></p>
+          <p><strong>Vazebná energie E<sub>v</sub></strong> je energie, kterou musíme dodat, aby se jádro rozdělilo na všechny volné protony a neutrony. Při opačném ději se stejná energie uvolní. Celková energie se zachovává.</p>
+          <p class="equation">E<sub>v</sub> = Δm · c² &nbsp; | &nbsp; ε = E<sub>v</sub> / A</p>
+          <p><strong>ε</strong> je průměrná vazebná energie na nukleon. Umožňuje srovnávat různě velká jádra. Energie potřebná k odtržení konkrétního nukleonu může být jiná.</p>
+        </article>
+        <article class="lab">
+          <h2>Ukázková úloha · helium-4</h2>
+          <p>Jádro ⁴He (částice alfa) tvoří dva protony a dva neutrony. Urči hmotnostní úbytek, vazebnou energii celého jádra a energii na nukleon. Zadané výsledky si můžeš hned zkontrolovat.</p>
+          <div class="table-wrap">
+            <table class="mass-table">
+              <thead><tr><th scope="col">Částice</th><th scope="col">Klidová hmotnost (u)</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Proton</th><td>1,00727647</td></tr>
+                <tr><th scope="row">Neutron</th><td>1,00866492</td></tr>
+                <tr><th scope="row">Jádro ⁴He</th><td>4,00150618</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Pro převod použij <strong>1 u · c² ≈ 931,494 MeV</strong>. Jednotka 1 u je dvanáctina hmotnosti neutrálního atomu uhlíku-12 v základním stavu. V tabulce je hmotnost samotného jádra helia.</p>
+          <form id="calculate" class="calculation" novalidate>
+            <div class="calc-step">
+              <label for="delta">1. Hmotnostní úbytek Δm</label>
+              <div class="input-unit"><input id="delta" type="text" inputmode="decimal" maxlength="24" autocomplete="off" aria-describedby="delta-help delta-unit" data-calc="delta"><span id="delta-unit">u</span></div>
+              <p class="help" id="delta-help">Porovnej hmotnost čtyř volných nukleonů s jádrem.</p>
+            </div>
+            <div class="calc-step">
+              <label for="energy">2. Vazebná energie jádra E<sub>v</sub></label>
+              <div class="input-unit"><input id="energy" type="text" inputmode="decimal" maxlength="24" autocomplete="off" aria-describedby="energy-help energy-unit" data-calc="energy"><span id="energy-unit">MeV</span></div>
+              <p class="help" id="energy-help">Převeď rozdíl hmotností na energii.</p>
+            </div>
+            <div class="calc-step">
+              <label for="per">3. Vazebná energie na nukleon ε</label>
+              <div class="input-unit"><input id="per" type="text" inputmode="decimal" maxlength="24" autocomplete="off" aria-describedby="per-help per-unit" data-calc="per"><span id="per-unit">MeV/nukleon</span></div>
+              <p class="help" id="per-help">Vyděl celkovou energii počtem nukleonů.</p>
+            </div>
+            <div class="toolbar"><button type="submit" class="button primary">Zkontrolovat výpočet</button></div>
+            <p id="calc-result" class="check-result" role="status"></p>
+          </form>
+          <details>
+            <summary>Zobrazit postup řešení</summary>
+            <ol>
+              <li>Volné nukleony: 2 · 1,00727647 u + 2 · 1,00866492 u = 4,03188278 u.</li>
+              <li>Δm = 4,03188278 u − 4,00150618 u = <strong>0,03037660 u</strong>.</li>
+              <li>E<sub>v</sub> ≈ 0,03037660 · 931,494 MeV ≈ <strong>28,30 MeV</strong>.</li>
+              <li>ε ≈ 28,30 MeV / 4 ≈ <strong>7,07 MeV na nukleon</strong>.</li>
+            </ol>
+            <p>Na rozložení jednoho jádra na čtyři volné nukleony tedy potřebujeme zhruba 28,30 MeV.</p>
+          </details>
+        </article>
+        <article class="lab">
+          <h2>Jak se liší vazba mezi jádry?</h2>
+          <p>Vyber v grafu ²H, ⁴He, ⁵⁶Fe, ⁶²Ni a ²⁰⁸Pb. Najdi oblast, kde vychází nejvyšší vazebná energie na nukleon.</p>
+          <canvas id="binding-chart" class="chart" role="img" aria-label="Bodový graf vazebné energie na nukleon podle A. Nejvyšší hodnoty leží u železa a niklu. Data jsou i v tabulce pod grafem."></canvas>
+          <div id="plot-options" class="plot-options" role="group" aria-label="Vyber nuklid v grafu"></div>
+          <p id="plot-readout" class="chart-readout" aria-live="polite"></p>
+          <details>
+            <summary>Zobrazit data grafu</summary>
+            <table class="data-table">
+              <thead><tr><th scope="col">Nuklid</th><th scope="col">A</th><th scope="col">MeV/nukleon</th></tr></thead>
+              <tbody id="plot-table"></tbody>
+            </table>
+            <p class="small muted">Vybrané hodnoty z hodnocení atomových hmotností AME2020. Body ukazují trend napříč vybranými jádry.</p>
+          </details>
+          <p>Při fúzi lehkých jader, například při vzniku helia ve Slunci, se může uvolnit energie. Podobně ji může uvolnit štěpení některých velmi těžkých jader, když jsou výsledné nukleony v průměru silněji vázané.</p>
+        </article>
+        <aside class="panel story" aria-labelledby="story-vazba">
+          <p class="eyebrow">Helium kolem nás</p>
+          <h3 id="story-vazba">Odkud se bere helium do balónků?</h3>
+          <p>Jádro ⁴He z ukázkové úlohy je částice alfa. Takové částice se v zemské kůře uvolňují při přeměnách jader uranu a thoria. Když částice alfa zachytí dva elektrony, vznikne neutrální atom helia. Plyn se může miliony let hromadit v horninách a získává se z některých ložisek zemního plynu.</p>
+          <p class="small"><a href="https://azgs.arizona.edu/energy-geology/arizona-energy-resources/helium" target="_blank" rel="noopener">Arizona Geological Survey · původ helia</a></p>
+        </aside>
+        <div class="panel" data-quiz="vazba"></div>
+        <nav class="station-nav" aria-label="Pohyb mezi stanovišti"><a class="button" href="#sily">Předchozí · Jaderné síly</a><a class="button primary" href="#castice">Další · Částice</a></nav>
+      </div>
+    </section>
+
+    <section id="castice" data-view aria-labelledby="castice-title" hidden>
+      <header class="station-header dark">
+        <div class="wrap">
+          <p class="eyebrow">2. hodina · 12 minut</p>
+          <h1 id="castice-title" tabindex="-1">Poskládej proton</h1>
+          <p>Proton a neutron jsou složené částice. Vyzkoušej, jak z nábojů tří kvarků vyjde jejich celkový náboj.</p>
+        </div>
+      </header>
+      <div class="wrap station-body">
+        <article class="panel">
+          <h2>Od nukleonů ke kvarkům</h2>
+          <p>Podle standardního modelu patří <strong>kvarky</strong> a <strong>leptony</strong> mezi elementární částice hmoty, u kterých neznáme vnitřní stavbu. Leptonem je například elektron nebo neutrino.</p>
+          <p><strong>Hadrony</strong> jsou složené částice tvořené kvarky a gluony. Proton a neutron jsou <strong>baryony</strong>. Jejich základní kvarkový zápis má tři valenční kvarky. Základní zápis <strong>mezonu</strong> je kvark a antikvark.</p>
+          <details>
+            <summary>Rozšíření · spin, interakce a antičástice</summary>
+            <p><strong>Fermiony</strong> mají poloceločíselný spin (např. elektron i složený proton). <strong>Bosony</strong> mají celočíselný spin (např. foton). Spin je vnitřní kvantová vlastnost částice.</p>
+            <p>Gluony zprostředkují silnou interakci mezi kvarky, fotony elektromagnetickou interakci a bosony W a Z slabou interakci. Slabá interakce se projevuje například při beta rozpadu. Gravitace má u jednotlivých částic velmi malý vliv a standardní model ji nepopisuje.</p>
+            <p>Pozitron je antičástice elektronu s kladným nábojem. Při anihilaci elektronu s pozitronem mohou vzniknout fotony, které odnesou energii a hybnost.</p>
+          </details>
+        </article>
+        <article class="lab">
+          <h2>Kvarková skládačka</h2>
+          <p>Naplň tři místa tak, aby součet vyšel +1 e (proton). Pak vyměň jeden kvark, aby výsledný náboj byl nulový (neutron).</p>
+          <div class="lab-layout">
+            <div class="scope">
+              <div class="quark-slots">
+                <div class="quark-row" id="quark-slots" aria-hidden="true"><span class="quark-slot">·</span><span class="quark-slot">·</span><span class="quark-slot">·</span></div>
+                <p id="quark-display" class="quark-display" aria-live="polite">0 ze 3 kvarků · q = 0</p>
+              </div>
+            </div>
+            <div class="lab-copy">
+              <div class="toolbar">
+                <button type="button" class="button" data-quark="u">Přidat u (+⅔ e)</button>
+                <button type="button" class="button" data-quark="d">Přidat d (−⅓ e)</button>
+                <button type="button" class="button" id="quark-undo">Odebrat poslední</button>
+                <button type="button" class="button" id="quark-clear">Vyprázdnit</button>
+              </div>
+              <p class="small muted">Skládačka počítá náboj tří valenčních kvarků. Vnitřní stavbu nukleonu dále ovlivňují gluony a páry kvarků s antikvarky.</p>
+            </div>
+          </div>
+        </article>
+        <aside class="panel story" aria-labelledby="story-castice">
+          <p class="eyebrow">Medicína</p>
+          <h3 id="story-castice">Jak antičástice pomáhají při vyšetření PET</h3>
+          <p>Při vyšetření PET se používá látka s radioaktivním izotopem, který vysílá pozitrony, antičástice elektronů. Když se pozitron setká s elektronem, mohou při anihilaci vzniknout dva fotony letící téměř opačnými směry. Přístroj zaznamená dvojice fotonů a z mnoha takových událostí vytvoří obraz rozložení látky v těle.</p>
+          <p class="small"><a href="https://health.nih.gov/health-topics-a-z/pet" target="_blank" rel="noopener">NIH · princip zobrazení PET</a></p>
+          <details>
+            <summary>Další příklad · stopy částic v komoře a v CERNu</summary>
+            <p>V mlžné komoře může ionizující částice po průletu zanechat stopu z drobných kapiček. V CERNu se svazky protonů v urychlovači LHC srážejí a detektory jako ATLAS zaznamenávají stopy i další údaje o vzniklých částicích. Z měření lze rekonstruovat, co se při srážce stalo.</p>
+            <p class="small"><a href="https://home.cern/science/experiments/ATLAS/" target="_blank" rel="noopener">CERN · detektor ATLAS</a></p>
+          </details>
+        </aside>
+        <div class="panel" data-quiz="castice"></div>
+        <nav class="station-nav" aria-label="Pohyb mezi stanovišti"><a class="button" href="#vazba">Předchozí · Vazebná energie</a><a class="button primary" href="#kviz">Závěrečný kvíz</a></nav>
+      </div>
+    </section>
+
+    <section id="kviz" data-view aria-labelledby="kviz-title" hidden>
+      <header class="station-header dark">
+        <div class="wrap">
+          <p class="eyebrow">Závěr · 8 minut</p>
+          <h1 id="kviz-title" tabindex="-1">Závěrečný kvíz</h1>
+          <p>Vyzkoušej čtyři otázky z obou hodin. Po vyhodnocení se u každé zobrazí vysvětlení.</p>
+        </div>
+      </header>
+      <div class="wrap station-body">
+        <div class="panel" data-quiz="exit"></div>
+        <nav class="station-nav" aria-label="Pohyb mezi stanovišti"><a class="button" href="#castice">Předchozí · Částice</a><a class="button" href="#mapa">Zpět na mapu</a></nav>
+      </div>
+    </section>
+
+    <section id="metodika" data-view aria-labelledby="metodika-title" hidden>
+      <header class="station-header dark"><div class="wrap">
+        <p class="eyebrow">2. ročník SŠ</p><h1 id="metodika-title" tabindex="-1">Pro vyučující</h1>
+        <p>Časový rozvrh, očekávaný výstup a zdroje použité v aplikaci.</p>
+      </div></header>
+      <div class="wrap station-body">
+        <article class="panel">
+          <h2>Rozvrh 2 × 45 minut</h2>
+          <p><strong>1. hodina</strong> · 5 min připomenutí atomu a odhad měřítka, 10 min jádro a rozptyl, 15 min izotopy včetně krátkého úkolu v PhET, 10 min jaderné síly, 5 min společné shrnutí.</p>
+          <p><strong>2. hodina</strong> · 18 min hmotnostní úbytek a výpočet ⁴He, 7 min graf a souvislost se Sluncem, 12 min částice, 8 min závěrečný kvíz a rozbor odpovědí. Rozevírací rozšíření lze zadat žákům, kteří skončí dříve.</p>
+          <p>Krátké kontroly v aplikaci ukazují, které pojmy je vhodné zopakovat. Při společném shrnutí nechte žáky vybrat jednu zajímavost a propojit ji s pojmem z daného stanoviště.</p>
+          <details>
+            <summary>Očekávané závěry a řešení</summary>
+            <ol>
+              <li><strong>Jádro.</strong> Protony a neutrony tvoří jádro. Většina alfa částic prošla fólií, velké odklony malé části ukázaly na malé kladné centrum.</li>
+              <li><strong>Izotopy.</strong> ¹²C má (Z, N, A) = (6, 6, 12), ¹³C má (6, 7, 13). Přidání protonu změní Z a tím prvek.</li>
+              <li><strong>Síly.</strong> Jaderná přitažlivost sousedních nukleonů může překonat elektrické odpuzování protonů. Neutron se podílí na jaderné přitažlivosti a nepřidává elektrické odpuzování.</li>
+              <li><strong>Vazba.</strong> Δm ≈ 0,03038 u, E<sub>v</sub> ≈ 28,30 MeV, ε ≈ 7,07 MeV/nukleon. Význam E<sub>v</sub> je energie pro úplné rozložení jádra. V grafu má například ⁴He vyšší ε než ²H.</li>
+              <li><strong>Částice.</strong> Proton má uud s nábojem +e, neutron udd s nábojem 0. Elementární je např. elektron, foton nebo kvark up.</li>
+            </ol>
+          </details>
+        </article>
+        <article class="panel">
+          <h2>Zdroje</h2>
+          <ul>
+            <li><strong>Jaderná fyzika</strong> · dodaná prezentace. Snímky 1–10 pro jádro, značení a energii, 14–23 pro částice a interakce, 27–37 pro detekci a urychlovače.</li>
+            <li>Rozptyl, rozměr jádra a vazebná energie. <a href="https://openstax.org/books/college-physics-2e/pages/30-2-discovery-of-the-parts-of-the-atom-electrons-and-nuclei" target="_blank" rel="noopener">OpenStax · objev jádra</a>, <a href="https://openstax.org/books/university-physics-volume-3/pages/10-1-properties-of-nuclei" target="_blank" rel="noopener">vlastnosti jader</a> a <a href="https://openstax.org/books/college-physics/pages/31-6-binding-energy" target="_blank" rel="noopener">vazebná energie</a>.</li>
+            <li>Hmotnosti pro výpočet ⁴He a převod u na MeV/c². <a href="https://physics.nist.gov/cuu/pdf/wall_2022.pdf" target="_blank" rel="noopener">NIST · CODATA 2022</a>. Hodnoty v grafu a údaje o vybraných izotopech. <a href="https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt" target="_blank" rel="noopener">IAEA · AME2020</a>, <a href="https://openstax.org/books/physics/pages/a-reference-tables" target="_blank" rel="noopener">referenční tabulky OpenStax</a>.</li>
+            <li>Výukové aplety. <a href="https://phet.colorado.edu/cs/simulations/build-a-nucleus" target="_blank" rel="noopener">PhET · Vytvoření jádra</a> a <a href="https://phet.colorado.edu/cs/simulations/rutherford-scattering" target="_blank" rel="noopener">Rutherfordův rozptyl</a>.</li>
+            <li>Částice a jejich měření. <a href="https://home.cern/science/physics/standard-model/" target="_blank" rel="noopener">CERN · standardní model</a>, <a href="https://cms.cern/content/glossary" target="_blank" rel="noopener">CMS · slovník částic</a>, <a href="https://home.cern/science/experiments/ATLAS/" target="_blank" rel="noopener">CERN · ATLAS</a>.</li>
+          </ul>
+        </article>
+        <article class="panel">
+          <h2>Uložení práce</h2>
+          <p id="storage-status">Aplikace ukládá odpovědi a rozepsaný výpočet do úložiště prohlížeče na tomto zařízení.</p>
+          <p>Modely a kvíz fungují offline. Odkazy na PhET a odborné zdroje potřebují připojení.</p>
+          <button type="button" class="button" id="erase">Vymazat práci z tohoto zařízení</button>
+          <p id="erase-status" role="status" class="check-result small"></p>
+        </article>
+        <nav class="station-nav" aria-label="Pohyb mezi stanovišti"><a class="button" href="#mapa">Zpět na mapu</a></nav>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap"><a href="index.html">Rozcestník fyzikálních aplikací</a><a href="#metodika">Pro vyučující a zdroje</a></div>
+  </footer>
+  <script>
+    'use strict';
+
+    const byId = (id) => document.getElementById(id);
+    const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const numberCs = (number, decimals = 1) => number.toLocaleString('cs-CZ', {
+      minimumFractionDigits: decimals, maximumFractionDigits: decimals
+    });
+
+    function element(tag, content, className) {
+      const node = document.createElement(tag);
+      if (content !== undefined) node.textContent = content;
+      if (className) node.className = className;
+      return node;
+    }
+
+    const stops = all('[data-stop]');
+    const keys = stops.map((stop) => stop.dataset.stop);
+    const storageKey = 'spsei-jaderna-fyzika-v2';
+    const calcInputs = all('[data-calc]');
+    const newWork = () => ({ answers: {}, calc: {}, calcChecked: false });
+    let work = newWork();
+    let storageAvailable = true;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem('spsei-jaderna-fyzika-v1'));
+      if (saved && typeof saved === 'object') {
+        for (const key of ['answers', 'calc']) {
+          if (saved[key] && typeof saved[key] === 'object') work[key] = saved[key];
+        }
+        work.calcChecked = saved.calcChecked === true;
+      }
+      localStorage.setItem(storageKey, JSON.stringify(work));
+    } catch {
+      storageAvailable = false;
+    }
+
+    function showStorageUnavailable() {
+      byId('storage-status').textContent = 'Odpovědi a výpočet jsou dostupné do zavření stránky. Prohlížeč neumožnil trvalé uložení.';
+    }
+    if (!storageAvailable) showStorageUnavailable();
+
+    function saveWork() {
+      if (!storageAvailable) return;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(work));
+      } catch {
+        storageAvailable = false;
+        showStorageUnavailable();
+      }
+    }
+
+    const zoom = {
+      atom: ['ATOM · ŘÁDOVĚ 10⁻¹⁰ m', 'Atom má rozměr řádově 10⁻¹⁰ m. Elektronový obal sahá mnohem dál než jádro uprostřed.'],
+      jadro: ['JÁDRO · JEDNOTKY fm', 'Jádro nese kladný náboj a soustřeďuje téměř všechnu hmotnost atomu. Jádro helia-4 obsahuje dva protony a dva neutrony.'],
+      proton: ['PROTON · ROZMĚR ŘÁDU fm', 'Proton je jeden nukleon. Jeho tři valenční kvarky mají složení uud. K jejich nábojům se vrátíš v druhé hodině.']
+    };
+    const zoomButtons = all('[data-zoom]');
+    for (const button of zoomButtons) {
+      button.addEventListener('click', () => {
+        const view = button.dataset.zoom;
+        for (const other of zoomButtons) other.setAttribute('aria-pressed', other === button);
+        for (const picture of all('[data-zoom-view]')) picture.hidden = picture.dataset.zoomView !== view;
+        [byId('zoom-caption').textContent, byId('zoom-text').textContent] = zoom[view];
+      });
+    }
+
+    const elements = [
+      null, ['H', 'Vodík'], ['He', 'Helium'], ['Li', 'Lithium'], ['Be', 'Beryllium'],
+      ['B', 'Bor'], ['C', 'Uhlík'], ['N', 'Dusík'], ['O', 'Kyslík']
+    ];
+    const nuclides = {
+      'H1': 'stabilní · běžný vodík',
+      'H2': 'stabilní · deuterium',
+      'H3': 'radioaktivní · tritium',
+      'He3': 'stabilní',
+      'He4': 'stabilní',
+      'Li6': 'stabilní',
+      'Li7': 'stabilní',
+      'Be9': 'stabilní',
+      'B10': 'stabilní',
+      'B11': 'stabilní',
+      'C12': 'stabilní',
+      'C13': 'stabilní',
+      'C14': 'radioaktivní · využití při datování organických nálezů',
+      'N14': 'stabilní',
+      'N15': 'stabilní',
+      'O16': 'stabilní',
+      'O17': 'stabilní',
+      'O18': 'stabilní'
+    };
+    const nucleus = { z: 6, n: 6 };
+    const bounds = { z: [1, 8], n: [0, 10] };
+    const nucleonButtons = all('[data-nucleons]');
+    const presets = all('[data-nucleus]');
+
+    function renderNucleus() {
+      const { z, n } = nucleus;
+      const a = z + n;
+      const [symbol, name] = elements[z];
+      byId('builder-symbol').replaceChildren(element('sup', a), element('sub', z), element('b', symbol));
+      byId('builder-z').textContent = z;
+      byId('builder-n').textContent = n;
+      const balls = Array.from({ length: a }, (_, i) => {
+        const isProton = Math.floor((i + 1) * z / a) > Math.floor(i * z / a);
+        return element('span', isProton ? 'p⁺' : 'n', isProton ? 'ball proton' : 'ball');
+      });
+      byId('nucleon-pile').replaceChildren(...balls);
+      const info = nuclides[symbol + a] || 'Údaj o stabilitě zde není k dispozici.';
+      byId('builder-text').replaceChildren(
+        element('p', name + '-' + a + ' · ' + info),
+        element('p', 'Z = ' + z + ' · N = ' + n + ' · A = ' + a, 'mono small')
+      );
+      for (const button of nucleonButtons) {
+        const [kind, delta] = button.dataset.nucleons.split(':');
+        const next = nucleus[kind] + Number(delta);
+        button.disabled = next < bounds[kind][0] || next > bounds[kind][1];
+      }
+      for (const button of presets) button.setAttribute('aria-pressed', button.dataset.nucleus === z + ':' + n);
+    }
+
+    for (const button of nucleonButtons) {
+      button.addEventListener('click', () => {
+        const [kind, delta] = button.dataset.nucleons.split(':');
+        nucleus[kind] += Number(delta);
+        renderNucleus();
+        if (button.disabled && document.activeElement === button) {
+          nucleonButtons.find((other) => other !== button && other.dataset.nucleons.startsWith(kind + ':')).focus();
+        }
+      });
+    }
+    for (const button of presets) {
+      button.addEventListener('click', () => {
+        [nucleus.z, nucleus.n] = button.dataset.nucleus.split(':').map(Number);
+        renderNucleus();
+      });
+    }
+    renderNucleus();
+
+    const pairButtons = all('[data-pair]');
+    const distance = byId('distance');
+    let pair = 'pp';
+    function renderForces() {
+      const fm = Number(distance.value);
+      const label = numberCs(fm) + ' fm';
+      byId('distance-value').textContent = label;
+      distance.setAttribute('aria-valuetext', label);
+      const track = byId('force-track');
+      track.style.setProperty('--gap', (6 + (fm - 0.5) * 5.5) + '%');
+      [...track.children].forEach((ball, i) => {
+        const charged = pair[i] === 'p';
+        ball.classList.toggle('proton', charged);
+        ball.textContent = charged ? 'p⁺' : 'n';
+      });
+      let nuclear = 'V tomto měřítku už je velmi slabá.';
+      if (fm < 0.8) nuclear = 'Při tak těsném přiblížení převládá odpudivá složka.';
+      else if (fm <= 2) nuclear = 'V této oblasti převládá přitažlivost.';
+      else if (fm < 3) nuclear = 'Přitažlivý účinek rychle slábne.';
+      byId('nuclear-effect').textContent = nuclear;
+      byId('electric-effect').textContent = pair === 'pp'
+        ? 'Dva kladné protony se odpuzují. S větší vzdáleností odpuzování slábne.'
+        : 'V této dvojici chybí druhý kladný náboj. Coulombovské odpuzování zde nepočítáme.';
+    }
+    for (const button of pairButtons) {
+      button.addEventListener('click', () => {
+        pair = button.dataset.pair;
+        for (const other of pairButtons) other.setAttribute('aria-pressed', other === button);
+        renderForces();
+      });
+    }
+    distance.addEventListener('input', renderForces);
+    renderForces();
+
+    const expected = {
+      delta: { value: 0.03037660, tolerance: 0.00005 },
+      energy: { value: 28.2956, tolerance: 0.07 },
+      per: { value: 7.0739, tolerance: 0.05 }
+    };
+    const calcHints = Object.fromEntries(calcInputs.map((input) => [input.id, byId(input.id + '-help').textContent]));
+
+    function decimal(text) {
+      const normalized = text.trim().replace(',', '.').replace('−', '-');
+      return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized)
+        ? Number(normalized) : NaN;
+    }
+
+    function showResult(node, text, correct) {
+      node.textContent = text;
+      node.classList.toggle('is-right', correct === true);
+      node.classList.toggle('is-wrong', correct === false);
+    }
+
+    function resetCalcFeedback() {
+      showResult(byId('calc-result'), '');
+      for (const input of calcInputs) {
+        input.removeAttribute('aria-invalid');
+        showResult(byId(input.id + '-help'), calcHints[input.id]);
+      }
+    }
+
+    function checkCalculation() {
+      let count = 0;
+      for (const input of calcInputs) {
+        const entry = expected[input.id];
+        const value = decimal(input.value);
+        const correct = Math.abs(value - entry.value) <= entry.tolerance;
+        if (correct) count += 1;
+        input.setAttribute('aria-invalid', !correct);
+        const hint = calcHints[input.id];
+        const result = correct ? 'Správně.' : Number.isFinite(value)
+          ? 'Zkus to ještě jednou. ' + hint : 'Zadej číslo. ' + hint;
+        showResult(byId(input.id + '-help'), result, correct);
+      }
+      showResult(byId('calc-result'), count === 3
+        ? 'Všechny tři výsledky sedí. Svůj postup si můžeš porovnat s řešením níže.'
+        : 'Správně ' + count + ' ze 3 výsledků. U každého pole najdeš nápovědu.', count === 3);
+    }
+    for (const input of calcInputs) {
+      input.value = work.calc[input.id] || '';
+      input.addEventListener('input', () => {
+        work.calc[input.id] = input.value;
+        work.calcChecked = false;
+        resetCalcFeedback();
+        saveWork();
+      });
+    }
+    byId('calculate').addEventListener('submit', (event) => {
+      event.preventDefault();
+      work.calcChecked = true;
+      checkCalculation();
+      saveWork();
+    });
+    if (work.calcChecked) checkCalculation();
+
+    // AME2020 uvádí vazebnou energii na nukleon v keV. Zde je v MeV.
+    const plotData = [
+      ['¹H', 'Vodík-1', 1, 0],
+      ['²H', 'Vodík-2', 2, 1.1122831],
+      ['⁴He', 'Helium-4', 4, 7.0739156],
+      ['¹⁶O', 'Kyslík-16', 16, 7.9762072],
+      ['⁵⁶Fe', 'Železo-56', 56, 8.7903563],
+      ['⁶²Ni', 'Nikl-62', 62, 8.7945555],
+      ['²⁰⁸Pb', 'Olovo-208', 208, 7.8674530]
+    ];
+    const chart = byId('binding-chart');
+    const plotButtons = [];
+    let plotIndex = 2;
+    for (const [index, [symbol, name, a, energy]] of plotData.entries()) {
+      const button = element('button', symbol, 'button');
+      button.type = 'button';
+      button.setAttribute('aria-label', name + ' v grafu');
+      button.addEventListener('click', () => selectPlot(index));
+      byId('plot-options').append(button);
+      plotButtons.push(button);
+      const row = element('tr');
+      const heading = element('th', symbol);
+      heading.scope = 'row';
+      row.append(heading, element('td', a), element('td', numberCs(energy, 3)));
+      byId('plot-table').append(row);
+    }
+
+    function selectPlot(index) {
+      plotIndex = index;
+      const [, name, a, energy] = plotData[index];
+      plotButtons.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+      byId('plot-readout').replaceChildren(
+        element('strong', name),
+        element('span', 'A = ' + a + ' · ' + numberCs(energy, 3) + ' MeV/nukleon')
+      );
+      drawChart();
+    }
+
+    function chartArea(width, height) {
+      return { left: 38, right: width - 20, top: 37, bottom: height - 40 };
+    }
+    function plotPoint(area, point) {
+      return [
+        area.left + (area.right - area.left) * point[2] / 220,
+        area.bottom - (area.bottom - area.top) * point[3] / 10
+      ];
+    }
+
+    function drawChart() {
+      const width = chart.clientWidth;
+      const height = chart.clientHeight;
+      if (!width || !height) return;
+      const dpi = Math.min(window.devicePixelRatio || 1, 3);
+      chart.width = Math.round(width * dpi);
+      chart.height = Math.round(height * dpi);
+      const ctx = chart.getContext('2d');
+      if (!ctx) return;
+      ctx.scale(dpi, dpi);
+      const area = chartArea(width, height);
+      const { left, right, top, bottom } = area;
+      ctx.font = '14px system-ui';
+      ctx.fillStyle = '#24475d';
+      ctx.fillText('ε (MeV/nukleon)', 10, 22);
+      ctx.fillText('A', right - 1, height - 8);
+      ctx.textAlign = 'right';
+      for (const value of [0, 2, 4, 6, 8, 10]) {
+        const y = bottom - (bottom - top) * value / 10;
+        ctx.beginPath();
+        ctx.strokeStyle = '#c7d5dc';
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+        ctx.fillText(value, left - 7, y + 5);
+      }
+      ctx.textAlign = 'center';
+      for (const value of [0, 50, 100, 150, 200]) {
+        const x = left + (right - left) * value / 220;
+        ctx.fillText(value, x, bottom + 21);
+      }
+      ctx.beginPath();
+      ctx.strokeStyle = '#47657d';
+      ctx.moveTo(left, top);
+      ctx.lineTo(left, bottom);
+      ctx.lineTo(right, bottom);
+      ctx.stroke();
+      for (const point of plotData) {
+        const [x, y] = plotPoint(area, point);
+        ctx.fillStyle = '#47657d';
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      const [x, y] = plotPoint(area, plotData[plotIndex]);
+      ctx.beginPath();
+      ctx.arc(x, y, 7, 0, 2 * Math.PI);
+      ctx.fillStyle = '#dbf82a';
+      ctx.fill();
+      ctx.strokeStyle = '#142f41';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    chart.addEventListener('click', (event) => {
+      const rect = chart.getBoundingClientRect();
+      const area = chartArea(chart.clientWidth, chart.clientHeight);
+      const distances = plotData.map((point) => {
+        const [x, y] = plotPoint(area, point);
+        return Math.hypot(event.clientX - rect.left - 1 - x, event.clientY - rect.top - 1 - y);
+      });
+      const nearest = Math.min(...distances);
+      if (nearest <= 16) selectPlot(distances.indexOf(nearest));
+    });
+    if ('ResizeObserver' in window) new ResizeObserver(drawChart).observe(chart);
+    else window.addEventListener('resize', drawChart);
+    selectPlot(plotIndex);
+
+    const quarks = [];
+    const quarkButtons = all('[data-quark]');
+    const quarkSlots = all('.quark-slot', byId('quark-slots'));
+    const quarkUndo = byId('quark-undo');
+    const quarkClear = byId('quark-clear');
+    const charges = { '-3': '−1 e', '-2': '−⅔ e', '-1': '−⅓ e', 0: '0', 1: '+⅓ e', 2: '+⅔ e', 3: '+1 e', 4: '+1⅓ e', 6: '+2 e' };
+
+    function renderQuarks() {
+      const count = quarks.length;
+      const thirds = quarks.reduce((sum, quark) => sum + (quark === 'u' ? 2 : -1), 0);
+      quarkSlots.forEach((slot, index) => {
+        const quark = quarks[index];
+        if (quark) slot.replaceChildren(element('span', quark, quark === 'u' ? 'q-up' : 'q-down'));
+        else slot.textContent = '·';
+      });
+      let headline = count + ' ze 3 kvarků';
+      if (count === 3) {
+        const name = thirds === 3 ? 'Proton' : thirds === 0 ? 'Neutron' : 'Jiná trojice';
+        headline = name + ' · ' + quarks.join('');
+      }
+      byId('quark-display').textContent = headline + ' · q = ' + charges[thirds];
+      for (const button of quarkButtons) button.disabled = count === 3;
+      quarkUndo.disabled = quarkClear.disabled = count === 0;
+    }
+    for (const button of quarkButtons) {
+      button.addEventListener('click', () => {
+        quarks.push(button.dataset.quark);
+        renderQuarks();
+        if (button.disabled && document.activeElement === button) quarkUndo.focus();
+      });
+    }
+    quarkUndo.addEventListener('click', () => {
+      quarks.pop();
+      renderQuarks();
+      if (quarkUndo.disabled && document.activeElement === quarkUndo) quarkButtons[0].focus();
+    });
+    quarkClear.addEventListener('click', () => {
+      quarks.length = 0;
+      renderQuarks();
+      quarkButtons[0].focus();
+    });
+    renderQuarks();
+
+    const questions = {
+      jadro: ['Který výsledek nejlépe podpořil představu malého kladného jádra?', [
+        'Všechny částice alfa zůstaly ve fólii.',
+        'Většina částic prošla téměř přímo a několik se výrazně odchýlilo.',
+        'Většina částic se odchýlila přibližně o pravý úhel.'
+      ], 1, 'Výrazné odchylky při jinak snadném průletu ukazují na malé místo se soustředěným kladným nábojem.'],
+      izotopy: ['Která změna může z uhlíku-12 vytvořit uhlík-13?', [
+        'Přidat jeden proton.', 'Odebrat jeden elektron.', 'Přidat jeden neutron.'
+      ], 2, 'Z zůstane 6 a N vzroste z 6 na 7. Prvek zůstává uhlík a A vzroste na 13.'],
+      sily: ['Proč neutron přispívá k vazbě jádra?', [
+        'Účastní se jaderné přitažlivosti a nepřidává elektrické odpuzování.',
+        'Je záporný a elektricky přitahuje protony.',
+        'Působí přitažlivě hlavně na vzdálené nukleony.'
+      ], 0, 'Neutron má nulový elektrický náboj. S blízkými nukleony interaguje jadernou silou.'],
+      vazba: ['Co musíme udělat, aby se klidové jádro rozložilo na všechny volné nukleony?', [
+        'Odebrat jádru vazebnou energii.',
+        'Dodat jádru alespoň jeho vazebnou energii.',
+        'Dodat jádru pouze vazebnou energii na jeden nukleon.'
+      ], 1, 'Oddělené nukleony mají celkem vyšší klidovou energii. Rozdíl odpovídá celkové vazebné energii jádra.'],
+      castice: ['Která částice patří mezi elementární leptony?', [
+        'Proton.', 'Neutron.', 'Elektron.'
+      ], 2, 'Elektron je lepton. Proton a neutron mají vnitřní kvarkovou stavbu.'],
+      'exit-n': ['1. Kolik neutronů je v jádře ¹⁶O, když Z = 8?', [
+        '16', '24', '8'
+      ], 2, 'N = A − Z = 16 − 8 = 8.'],
+      'exit-force': ['2. Co se stane při oddálení dvou protonů zhruba z 1 fm na 5 fm?', [
+        'Jaderná přitažlivost výrazně zeslábne, elektrické odpuzování dál působí.',
+        'Elektrické odpuzování zanikne jako první.',
+        'Jaderná přitažlivost zesílí.'
+      ], 0, 'Elektrické odpuzování má delší dosah. I ono se vzdáleností slábne.'],
+      'exit-energy': ['3. Jaká je vazebná energie na nukleon u ⁴He, když celková energie vazby je přibližně 28 MeV?', [
+        'Přibližně 7 MeV.', 'Přibližně 14 MeV.', 'Přibližně 28 MeV.'
+      ], 0, 'Celkovou vazebnou energii rozdělíš mezi čtyři nukleony.'],
+      'exit-quark': ['4. Jaký náboj má trojice kvarků u, d, d?', [
+        '+1 e', '0', '−1 e'
+      ], 1, 'Součet +⅔ e − ⅓ e − ⅓ e je nula. Jde o valenční složení neutronu.']
+    };
+    const exitKeys = ['exit-n', 'exit-force', 'exit-energy', 'exit-quark'];
+
+    function updateProgress() {
+      const done = keys.filter((key) => work.answers[key] === questions[key][2]);
+      byId('progress-label').textContent = 'Ověřeno ' + done.length + ' z ' + keys.length + ' stanovišť';
+      byId('progress').value = done.length;
+      for (const stop of stops) {
+        const verified = done.includes(stop.dataset.stop);
+        stop.classList.toggle('is-done', verified);
+        stop.querySelector('.stop-num').textContent = verified ? '✓' : String(keys.indexOf(stop.dataset.stop) + 1).padStart(2, '0');
+        if (verified) stop.setAttribute('aria-label', stop.querySelector('b').textContent + ', ověřeno');
+        else stop.removeAttribute('aria-label');
+      }
+    }
+
+    const quizForms = new Map();
+    for (const panel of all('[data-quiz]')) {
+      const quiz = panel.dataset.quiz;
+      const ids = quiz === 'exit' ? exitKeys : [quiz];
+      const form = element('form', undefined, 'check-form');
+      const fields = new Map();
+      for (const id of ids) {
+        const [prompt, options] = questions[id];
+        const field = element('fieldset');
+        field.append(element('legend', prompt));
+        options.forEach((option, index) => {
+          const label = element('label', undefined, 'choice');
+          const input = element('input');
+          input.type = 'radio';
+          input.name = id;
+          input.value = index;
+          label.append(input, element('span', option));
+          field.append(label);
+        });
+        const result = element('p', '', 'small');
+        field.append(result);
+        fields.set(id, result);
+        form.append(field);
+      }
+      const toolbar = element('div', undefined, 'toolbar');
+      const button = element('button', quiz === 'exit' ? 'Vyhodnotit kvíz' : 'Ověřit odpověď', 'button primary');
+      button.type = 'submit';
+      toolbar.append(button);
+      const status = element('p', '', 'check-result');
+      status.setAttribute('role', 'status');
+      form.append(toolbar, status);
+      if (quiz !== 'exit') panel.append(element('h2', 'Ověř si porozumění'));
+      panel.append(form);
+      quizForms.set(quiz, { form, ids, fields, status });
+
+      form.addEventListener('change', (event) => {
+        showResult(fields.get(event.target.name), '');
+        showResult(status, '');
+      });
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const values = new FormData(form);
+        let count = 0;
+        let firstMissing;
+        for (const id of ids) {
+          const result = fields.get(id);
+          if (!values.has(id)) {
+            showResult(result, 'Vyber jednu odpověď.', false);
+            firstMissing ||= form.elements.namedItem(id)[0];
+            continue;
+          }
+          const selected = Number(values.get(id));
+          work.answers[id] = selected;
+          const [, , correctIndex, explanation] = questions[id];
+          const correct = selected === correctIndex;
+          if (correct) count += 1;
+          const message = correct ? 'Správně. ' : 'Zkus to znovu. ';
+          showResult(result, message + explanation, correct);
+        }
+        showResult(status, quiz === 'exit'
+          ? 'Správně ' + count + ' ze ' + ids.length + ' odpovědí.'
+          : fields.get(quiz).textContent, count === ids.length);
+        if (quiz !== 'exit') {
+          // U jediné otázky stačí nahlas přečtená zpětná vazba pod tlačítkem.
+          showResult(fields.get(quiz), '');
+        }
+        if (firstMissing) firstMissing.focus();
+        updateProgress();
+        saveWork();
+      });
+    }
+
+    function restoreQuiz() {
+      for (const { form, ids, fields, status } of quizForms.values()) {
+        form.reset();
+        showResult(status, '');
+        for (const id of ids) {
+          showResult(fields.get(id), '');
+          if (Number.isInteger(work.answers[id])) form.elements.namedItem(id).value = String(work.answers[id]);
+        }
+      }
+      updateProgress();
+    }
+    restoreQuiz();
+
+    byId('erase').addEventListener('click', () => {
+      if (!window.confirm('Vymazat výpočet a odpovědi z tohoto prohlížeče?')) return;
+      work = newWork();
+      byId('calculate').reset();
+      resetCalcFeedback();
+      restoreQuiz();
+      saveWork();
+      showResult(byId('erase-status'), 'Výpočet a odpovědi jsou vymazané.', true);
+    });
+
+    const views = new Map(all('[data-view]').map((panel) => [panel.id, panel]));
+    function navigate(focus = false) {
+      const hash = location.hash.slice(1);
+      if (hash === 'obsah') return;
+      const current = views.get(hash === 'zapis' ? 'kviz' : hash) || views.get('mapa');
+      for (const panel of views.values()) panel.hidden = panel !== current;
+      for (const link of all('.topnav a')) {
+        if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+      if (current.id === 'vazba') requestAnimationFrame(drawChart);
+      if (focus) {
+        window.scrollTo(0, 0);
+        current.querySelector('h1').focus({ preventScroll: true });
+      }
+    }
+    window.addEventListener('hashchange', () => navigate(true));
+    document.querySelector('.skip').addEventListener('click', (event) => {
+      event.preventDefault();
+      byId('obsah').focus();
+    });
+    navigate();
+  </script>
+</body>
+</html>

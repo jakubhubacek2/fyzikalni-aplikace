@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Deset interaktivních výukových aplikací: veličiny a jednotky, mechanika, termika, relativita, atomová fyzika a elektrotechnika.">
+  <meta name="description" content="Jedenáct interaktivních výukových aplikací: veličiny a jednotky, mechanika, termika, relativita, atomová a jaderná fyzika a elektrotechnika.">
   <title>Fyzikální aplikace — rozcestník</title>
   <style>
     :root {
@@ -464,6 +464,10 @@
       footer { flex-direction: column; }
     }
 
+    .nucleus-preview { display: grid; place-content: center; grid-template-columns: repeat(2, 38px); gap: 2px; background-image: radial-gradient(circle, #7294a866, transparent 62%); }
+    .nucleus-preview span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #c2cfd8; color: #213c50; font: 700 1rem Consolas, monospace; }
+    .nucleus-preview .is-proton { background: #dbf82a; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
     }
@@ -499,7 +503,7 @@
             <span class="eyebrow">Vyber si předmět</span>
             <h2 id="applications-title">Výukové aplikace</h2>
           </div>
-          <span class="count">10 aplikací</span>
+          <span class="count">11 aplikací</span>
         </div>
 
         <section class="subject subject-physics" aria-labelledby="physics-title">
@@ -508,9 +512,9 @@
             <div>
               <span class="subject-kicker">Předmět 01</span>
               <h3 class="subject-title" id="physics-title">Fyzika</h3>
-              <p class="subject-description">Od veličin a jednotek přes mechaniku a termiku až k relativitě a atomovému světu.</p>
+              <p class="subject-description">Od veličin a jednotek přes mechaniku a termiku až k relativitě, atomům a jejich jádrům.</p>
             </div>
-            <span class="subject-count">6 aplikací</span>
+            <span class="subject-count">7 aplikací</span>
           </header>
 
           <div class="cards">
@@ -596,6 +600,18 @@
               <p class="description">Prozkoumej modely atomu, kvantová čísla a přechody elektronů. Porovnávej spektra a vyzkoušej princip laseru.</p>
               <div class="meta"><span class="pill">2. ročník</span><span class="pill">2 × 45 minut</span></div>
               <span class="enter">Prozkoumat atom <span class="arrow" aria-hidden="true">→</span></span>
+            </a>
+
+            <a class="card" href="jaderna-fyzika.html" aria-label="Otevřít V jádru hmoty, mapu jaderné fyziky">
+              <div class="visual visual-physics nucleus-preview" aria-hidden="true">
+                <span class="is-proton">p⁺</span><span>n</span>
+                <span>n</span><span class="is-proton">p⁺</span>
+              </div>
+              <span class="tag">Jaderná fyzika</span>
+              <h3>V jádru hmoty</h3>
+              <p class="description">Sestav jádro, porovnej působení sil a spočítej vazebnou energii helia. Prozkoumej, z čeho se skládají protony a neutrony.</p>
+              <div class="meta"><span class="pill">2. ročník</span><span class="pill">2 × 45 minut</span></div>
+              <span class="enter">Otevřít mapu</span>
             </a>
 
             <a class="card" href="relativisticka-dynamika.html" aria-label="Otevřít Za hranicí klasiky — relativistická dynamika, hmotnost a energie">
