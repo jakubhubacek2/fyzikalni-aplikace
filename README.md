@@ -21,6 +21,10 @@ Veřejný rozcestník: **<https://jakubhubacek2.github.io/fyzikalni-aplikace/>**
 - [Energetická dílna](https://jakubhubacek2.github.io/fyzikalni-aplikace/energeticka-dilna.html) – práce a výkon elektrického proudu, zdroje napětí a proudu, dvě laboratoře a procvičování (2. ročník, 2 × 45 minut). Samostatný HTML soubor funguje offline.
 - [Trenažér rezistorů](https://jakubhubacek2.github.io/fyzikalni-aplikace/trenazer-rezistoru.html).
 
+## Veletrh
+
+- [Kvíz o naší škole – SPŠEI Ostrava](docs/kviz-pro-veletrh.html)
+
 ## Průvodci pro vyučující
 
 - [Plyn pod lupou](docs/idealni-plyn-pruvodce.md)
